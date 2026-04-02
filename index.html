@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Family Streak Dashboard · Calendar Progress</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f9f3e6 0%, #fff3e0 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 1.5rem;
+            color: #2c2b28;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .family-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .family-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(120deg, #c4450c, #f4a261, #e9c46a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .family-header p {
+            color: #5e503f;
+            font-weight: 500;
+            margin-top: 0.25rem;
+        }
+
+        .date-controls {
+            background: white;
+            border-radius: 60px;
+            padding: 0.5rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+            border: 1px solid #f0e2ce;
+        }
+
+        .date-nav {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #fef7e8;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+        }
+
+        .date-nav button {
+            background: #e9d6b0;
+            border: none;
+            font-size: 1.3rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.1s;
+            color: #5a3e1b;
+        }
+
+        .date-nav button:hover {
+            background: #d4b97a;
+            transform: scale(0.96);
+        }
+
+        #datePicker {
+            border: 1px solid #e6d5b8;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-family: monospace;
+            font-weight: 600;
+            background: #fffdf9;
+        }
+
+        .today-btn {
+            background: #f4a261;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+        }
+
+        .reset-all {
+            background: #f1e0d0;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #8b5a2b;
+            cursor: pointer;
+        }
+
+        .family-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .member-card {
+            background: rgba(255, 255, 245, 0.95);
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+            border: 1px solid #ffefdb;
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            background: #fff1e0;
+            border-bottom: 2px solid #ffe0b5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calendar-icon-btn {
+            background: #e9dccd;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 0.4rem 0.7rem;
+            border-radius: 40px;
+            transition: 0.1s;
+            color: #8b5a2b;
+        }
+
+        .calendar-icon-btn:hover {
+            background: #d4b97a;
+            transform: scale(0.96);
+        }
+
+        .habits-list {
+            padding: 1rem 1.2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .habit-item {
+            background: #fefaf5;
+            border-radius: 1.2rem;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            border: 1px solid #f3e5d2;
+        }
+
+        .habit-info {
+            flex: 2;
+            min-width: 140px;
+        }
+
+        .habit-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .streak-badge {
+            background: #ffedd5;
+            border-radius: 40px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #b45309;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 0.2rem 0.6rem 0.2rem 0.8rem;
+            border-radius: 40px;
+        }
+
+        .checkbox-custom {
+            width: 1.5rem;
+            height: 1.5rem;
+            cursor: pointer;
+            accent-color: #f4a261;
+        }
+
+        /* MODAL STYLES */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .calendar-modal {
+            background: #fffef7;
+            border-radius: 2rem;
+            max-width: 550px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+            border: 1px solid #f0e0c8;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .modal-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .close-modal {
+            background: #e9dccd;
+            border: none;
+            font-size: 1.2rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .month-nav-modal {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1rem 0;
+        }
+        .month-nav-modal button {
+            background: #f1e0d0;
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .calendar-grid-modal {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 0.5rem;
+        }
+        .weekday-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-align: center;
+            color: #7f6b55;
+        }
+        .cal-day {
+            background: #fef4e8;
+            border-radius: 12px;
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: default;
+            transition: 0.05s linear;
+            border: 1px solid #f3e2cf;
+        }
+        .cal-day.complete-all {
+            background: #d9f0cf;
+            border-color: #7cb518;
+        }
+        .cal-day.partial {
+            background: #ffefc0;
+            border-color: #f4a261;
+        }
+        .cal-day.none {
+            background: #ffe0da;
+            border-color: #e07a5f;
+        }
+        .cal-day.empty {
+            background: #faf3ea;
+            opacity: 0.5;
+        }
+        .cal-day .day-num {
+            font-weight: 700;
+        }
+        .cal-day .completion-text {
+            font-size: 0.6rem;
+            margin-top: 4px;
+        }
+        .legend {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 1rem;
+            font-size: 0.7rem;
+        }
+        .legend span {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            margin-right: 4px;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #a78e6f;
+            margin-top: 1rem;
+            border-top: 1px solid #eedbba;
+            padding-top: 1rem;
+        }
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .habit-item { flex-direction: column; align-items: flex-start; }
+            .toggle-switch { align-self: flex-end; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="family-header">
+        <h1>✨ FAMILY STREAK FORGE ✨</h1>
+        <p>don't break the chain · 📅 calendar progress · every habit counts</p>
+    </div>
+
+    <div class="date-controls">
+        <div class="date-nav">
+            <button id="prevDayBtn">←</button>
+            <input type="date" id="datePicker">
+            <button id="nextDayBtn">→</button>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button id="todayBtn" class="today-btn">📅 TODAY</button>
+            <button id="resetAllBtn" class="reset-all">🗑️ reset all data</button>
+        </div>
+    </div>
+
+    <div id="familyGrid" class="family-grid"></div>
+    <footer>
+        ✅ Check a habit = mark as done for the selected day. Streak shows consecutive days completed.<br>
+        🔥 Click the 📅 icon next to any name to see monthly calendar progress (color shows how many habits were completed each day).
+    </footer>
+</div>
+
+<!-- Modal overlay for calendar progress -->
+<div id="calendarModal" class="modal-overlay">
+    <div class="calendar-modal">
+        <div class="modal-header">
+            <h3 id="modalMemberName">Member Calendar</h3>
+            <button class="close-modal" id="closeModalBtn">✖ Close</button>
+        </div>
+        <div class="month-nav-modal">
+            <button id="modalPrevMonth">← Prev</button>
+            <span id="modalMonthYear" style="font-weight: 700;"></span>
+            <button id="modalNextMonth">Next →</button>
+        </div>
+        <div id="modalCalendarGrid" class="calendar-grid-modal"></div>
+        <div class="legend">
+            <div><span style="background:#d9f0cf;"></span> All habits ✅</div>
+            <div><span style="background:#ffefc0;"></span> Partial (1-3)</div>
+            <div><span style="background:#ffe0da;"></span> None ❌</div>
+            <div><span style="background:#faf3ea;"></span> No data</div>
+        </div>
+        <p style="font-size:0.7rem; text-align:center; margin-top:12px;">🔥 Longest all‑habits streak: <strong id="modalBestStreak">-</strong> days</p>
+    </div>
+</div>
+
+<script>
+    // ---------- FAMILY DEFINITION ----------
+    const FAMILY_MEMBERS = [
+        { id: "geet", name: "Geet 🎀", age: "12 years", emoji: "🧸", habits: [
+            { id: "behavior_school", label: "Behave properly in school", desc: "respect teachers, follow rules" },
+            { id: "homework_done", label: "Complete daily homework", desc: "all assignments & revisions" },
+            { id: "chores_responsible", label: "Household chores", desc: "tidy room, help family" },
+            { id: "respectful_attitude", label: "Respect & kindness", desc: "polite words, good manners" }
+        ] },
+        { id: "kavita", name: "Kavita 🎨", age: "creative soul", emoji: "🖌️", habits: [
+            { id: "read_2pages", label: "Read 2 pages (English)", desc: "any english book" },
+            { id: "painting_practice", label: "Painting / drawing", desc: "at least 15 min creative" },
+            { id: "learn_5words", label: "Learn 5 new words", desc: "vocabulary builder" },
+            { id: "learn_something", label: "Learn something new", desc: "fact, skill, or tutorial" }
+        ] },
+        { id: "mudit", name: "Mudit 💪", age: "dad · wellness", emoji: "🏃", habits: [
+            { id: "walk_run_target", label: "Walk / Run target", desc: "steps or 30 min cardio" },
+            { id: "no_sweets_fried", label: "No sweets / fried foods", desc: "clean eating day" },
+            { id: "family_time", label: "Quality family time", desc: "undivided attention" },
+            { id: "daily_reflection", label: "Daily reflection / plan", desc: "mindfulness or journal" }
+        ] },
+        { id: "eva", name: "Eva 🌟", age: "little star", emoji: "📚", habits: [
+            { id: "no_shouting", label: "No shouting", desc: "calm voice, patience" },
+            { id: "reading_practice", label: "Reading practice", desc: "10+ minutes" },
+            { id: "writing_practice", label: "Writing practice", desc: "letters / words / sentences" },
+            { id: "listen_follow", label: "Listen & follow instructions", desc: "first time, good attitude" }
+        ] }
+    ];
+
+    const STORAGE_KEY = "family_dashboard_streaks_v2";
+    let habitData = new Map();
+
+    function loadData() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            try { habitData = new Map(Object.entries(JSON.parse(raw))); } catch(e) { habitData = new Map(); }
+        } else { habitData = new Map(); }
+    }
+    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(habitData))); }
+
+    function getCompletion(personId, habitId, dateStr) { return habitData.get(`${personId}_${habitId}_${dateStr}`) === true; }
+    function setCompletion(personId, habitId, dateStr, completed) {
+        const key = `${personId}_${habitId}_${dateStr}`;
+        if (completed) habitData.set(key, true);
+        else habitData.delete(key);
+        saveData();
+    }
+
+    function formatYMD(date) {
+        return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    }
+
+    // streak for single habit
+    function computeStreak(personId, habitId, targetDateStr) {
+        let current = new Date(targetDateStr);
+        if (isNaN(current)) return 0;
+        let streak = 0;
+        let cursor = new Date(current);
+        while (true) {
+            const ymd = formatYMD(cursor);
+            if (getCompletion(personId, habitId, ymd)) { streak++; cursor.setDate(cursor.getDate() - 1); }
+            else break;
+        }
+        return streak;
+    }
+
+    // compute for a given person & date: how many habits completed (0 to totalHabits)
+    function getDailyCompletionCount(personId, dateStr) {
+        const member = FAMILY_MEMBERS.find(m => m.id === personId);
+        if (!member) return 0;
+        let done = 0;
+        for (let h of member.habits) {
+            if (getCompletion(personId, h.id, dateStr)) done++;
+        }
+        return done;
+    }
+
+    // longest streak where ALL habits completed for consecutive days (ending on some date)
+    function computeAllHabitsStreak(personId, upToDateStr) {
+        let current = new Date(upToDateStr);
+        let streak = 0;
+        let cursor = new Date(current);
+        const totalHabits = FAMILY_MEMBERS.find(m => m.id === personId).habits.length;
+        while (true) {
+            const ymd = formatYMD(cursor);
+            const completedCount = getDailyCompletionCount(personId, ymd);
+            if (completedCount === totalHabits) {
+                streak++;
+                cursor.setDate(cursor.getDate() - 1);
+            } else break;
+        }
+        return streak;
+    }
+
+    // global best all-habits streak (overall history)
+    function getBestAllHabitsStreak(personId) {
+        let best = 0;
+        // iterate over all dates that have at least one entry for this person (or all keys)
+        const allDatesSet = new Set();
+        for (let key of habitData.keys()) {
+            if (key.startsWith(`${personId}_`)) {
+                const parts = key.split('_');
+                const datePart = parts.slice(2).join('_'); // format yyyy-mm-dd
+                allDatesSet.add(datePart);
+            }
+        }
+        if (allDatesSet.size === 0) return 0;
+        const sortedDates = Array.from(allDatesSet).sort();
+        for (let d of sortedDates) {
+            const streak = computeAllHabitsStreak(personId, d);
+            if (streak > best) best = streak;
+        }
+        return best;
+    }
+
+    // ----- Render main dashboard -----
+    let selectedDate = new Date();
+    let selectedDateStr = formatYMD(selectedDate);
+    const familyGridDiv = document.getElementById('familyGrid');
+    const datePicker = document.getElementById('datePicker');
+    
+    function renderDashboard() {
+        familyGridDiv.innerHTML = '';
+        for (const member of FAMILY_MEMBERS) {
+            const card = document.createElement('div'); card.className = 'member-card';
+            const headerDiv = document.createElement('div'); headerDiv.className = 'card-header';
+            headerDiv.innerHTML = `<h2>${member.emoji} ${member.name} <span style="font-size:0.8rem;">🎯</span></h2>`;
+            const calendarBtn = document.createElement('button');
+            calendarBtn.innerHTML = '📅';
+            calendarBtn.className = 'calendar-icon-btn';
+            calendarBtn.title = 'View calendar progress';
+            calendarBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openCalendarModal(member.id, member.name);
+            });
+            headerDiv.appendChild(calendarBtn);
+            card.appendChild(headerDiv);
+            const habitsDiv = document.createElement('div'); habitsDiv.className = 'habits-list';
+            for (const habit of member.habits) {
+                const completed = getCompletion(member.id, habit.id, selectedDateStr);
+                const streak = computeStreak(member.id, habit.id, selectedDateStr);
+                const habitItem = document.createElement('div'); habitItem.className = 'habit-item';
+                habitItem.innerHTML = `
+                    <div class="habit-info">
+                        <div class="habit-name">
+                            <span>${habit.label}</span>
+                            <span class="streak-badge">🔥 <span class="streak-number">${streak}</span> day streak</span>
+                        </div>
+                        <div class="habit-desc">${habit.desc}</div>
+                    </div>
+                    <div class="toggle-switch">
+                        <input type="checkbox" class="checkbox-custom" ${completed ? 'checked' : ''}>
+                        <label style="font-size:0.7rem;">${completed ? '✅ done' : '⬚ missing'}</label>
+                    </div>
+                `;
+                const chk = habitItem.querySelector('.checkbox-custom');
+                chk.addEventListener('change', (e) => {
+                    setCompletion(member.id, habit.id, selectedDateStr, chk.checked);
+                    renderDashboard(); // re-render to update streaks
+                });
+                habitsDiv.appendChild(habitItem);
+            }
+            card.appendChild(habitsDiv);
+            familyGridDiv.appendChild(card);
+        }
+        datePicker.value = selectedDateStr;
+    }
+
+    // ----- MODAL LOGIC -----
+    const modalOverlay = document.getElementById('calendarModal');
+    let currentModalPerson = null;
+    let modalYear = new Date().getFullYear();
+    let modalMonth = new Date().getMonth(); // 0-index
+
+    function openCalendarModal(personId, personName) {
+        currentModalPerson = personId;
+        modalYear = selectedDate.getFullYear();
+        modalMonth = selectedDate.getMonth();
+        renderModalCalendar();
+        document.getElementById('modalMemberName').innerHTML = `📅 ${personName} · habit calendar`;
+        modalOverlay.classList.add('active');
+    }
+
+    function renderModalCalendar() {
+        if (!currentModalPerson) return;
+        const member = FAMILY_MEMBERS.find(m => m.id === currentModalPerson);
+        if (!member) return;
+        const totalHabits = member.habits.length;
+        const firstDay = new Date(modalYear, modalMonth, 1);
+        const startWeekday = firstDay.getDay(); // 0=Sun
+        const daysInMonth = new Date(modalYear, modalMonth+1, 0).getDate();
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        document.getElementById('modalMonthYear').innerText = `${monthNames[modalMonth]} ${modalYear}`;
+
+        const gridContainer = document.getElementById('modalCalendarGrid');
+        gridContainer.innerHTML = '';
+        const weekdays = ['S','M','T','W','T','F','S'];
+        weekdays.forEach(day => {
+            const lbl = document.createElement('div'); lbl.className = 'weekday-label'; lbl.innerText = day; gridContainer.appendChild(lbl);
+        });
+        // empty cells before month
+        for (let i = 0; i < startWeekday; i++) {
+            const emptyCell = document.createElement('div'); emptyCell.className = 'cal-day empty'; emptyCell.innerText = ''; gridContainer.appendChild(emptyCell);
+        }
+        // actual days
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateObj = new Date(modalYear, modalMonth, d);
+            const dateStr = formatYMD(dateObj);
+            const completedCount = getDailyCompletionCount(currentModalPerson, dateStr);
+            let cellClass = 'cal-day ';
+            let completionText = '';
+            if (completedCount === totalHabits) cellClass += 'complete-all';
+            else if (completedCount > 0) cellClass += 'partial';
+            else if (completedCount === 0 && habitData.has(`${currentModalPerson}_${member.habits[0].id}_${dateStr}`) !== undefined) {
+                // if there is any key for that person on that day, we treat as none (0 done)
+                let hasAnyEntry = false;
+                for(let h of member.habits) if (getCompletion(currentModalPerson, h.id, dateStr)) { hasAnyEntry=true; break; }
+                if(!hasAnyEntry && (()=>{ for(let h of member.habits) if(habitData.has(`${currentModalPerson}_${h.id}_${dateStr}`)) return true; return false; })()) cellClass += 'none';
+                else if(completedCount===0) cellClass += 'none';
+                else cellClass += 'empty';
+            } else {
+                if(completedCount===0 && (()=>{ for(let h of member.habits) if(habitData.has(`${currentModalPerson}_${h.id}_${dateStr}`)) return true; return false; })()) cellClass += 'none';
+                else cellClass += 'empty';
+            }
+            if (completedCount === totalHabits) completionText = '✅ all';
+            else if (completedCount > 0) completionText = `${completedCount}/${totalHabits}`;
+            else if (completedCount === 0 && (()=>{ for(let h of member.habits) if(habitData.has(`${currentModalPerson}_${h.id}_${dateStr}`)) return true; return false; })()) completionText = '❌ none';
+            else completionText = '—';
+            const cell = document.createElement('div'); cell.className = cellClass;
+            cell.innerHTML = `<div class="day-num">${d}</div><div class="completion-text">${completionText}</div>`;
+            gridContainer.appendChild(cell);
+        }
+        const totalCells = startWeekday + daysInMonth;
+        const remaining = 42 - totalCells;
+        for (let i=0; i<remaining; i++) {
+            const emptyCell = document.createElement('div'); emptyCell.className = 'cal-day empty'; emptyCell.innerText = ''; gridContainer.appendChild(emptyCell);
+        }
+        // compute best all-habits streak
+        const bestStreak = getBestAllHabitsStreak(currentModalPerson);
+        document.getElementById('modalBestStreak').innerText = bestStreak;
+    }
+
+    function modalPrevMonth() {
+        let newMonth = modalMonth - 1;
+        let newYear = modalYear;
+        if (newMonth < 0) { newMonth = 11; newYear--; }
+        modalMonth = newMonth; modalYear = newYear;
+        renderModalCalendar();
+    }
+    function modalNextMonth() {
+        let newMonth = modalMonth + 1;
+        let newYear = modalYear;
+        if (newMonth > 11) { newMonth = 0; newYear++; }
+        modalMonth = newMonth; modalYear = newYear;
+        renderModalCalendar();
+    }
+    function closeModal() { modalOverlay.classList.remove('active'); }
+
+    // ----- navigation & init -----
+    function changeDateBy(delta) {
+        selectedDate.setDate(selectedDate.getDate() + delta);
+        selectedDateStr = formatYMD(selectedDate);
+        renderDashboard();
+    }
+    function setToday() { selectedDate = new Date(); selectedDateStr = formatYMD(selectedDate); renderDashboard(); }
+    function resetAll() {
+        if (confirm("⚠️ Delete ALL habit history for every family member?")) {
+            habitData.clear(); saveData(); renderDashboard();
+        }
+    }
+
+    document.getElementById('prevDayBtn').addEventListener('click', () => changeDateBy(-1));
+    document.getElementById('nextDayBtn').addEventListener('click', () => changeDateBy(1));
+    document.getElementById('todayBtn').addEventListener('click', setToday);
+    document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+    datePicker.addEventListener('change', (e) => {
+        const newDate = new Date(e.target.value);
+        if (!isNaN(newDate)) { selectedDate = newDate; selectedDateStr = formatYMD(selectedDate); renderDashboard(); }
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('modalPrevMonth').addEventListener('click', modalPrevMonth);
+    document.getElementById('modalNextMonth').addEventListener('click', modalNextMonth);
+    modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+    
+    loadData();
+    renderDashboard();
+</script>
+</body>
+</html>
